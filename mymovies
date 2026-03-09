@@ -1,0 +1,1122 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Meine Filme – erotik.com</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://www.gstatic.com/cv/js/sender/v1/cast_sender.js?loadCastFramework=1"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #0d0d0d;
+      --surface:   #181818;
+      --surface2:  #222222;
+      --surface3:  #2a2a2a;
+      --border:    #333333;
+      --accent:    #e8003c;
+      --accent2:   #ff1a52;
+      --text:      #f0f0f0;
+      --text2:     #aaaaaa;
+      --text3:     #666666;
+      --radius:    10px;
+      --radius-lg: 16px;
+      --shadow:    0 4px 24px rgba(0,0,0,.6);
+      --transition: .2s ease;
+    }
+
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── TOP NAV ── */
+    .topnav {
+      position: sticky; top: 0; z-index: 200;
+      background: rgba(13,13,13,.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      height: 60px;
+      display: flex; align-items: center; gap: 20px;
+    }
+    .topnav .logo {
+      font-size: 18px; font-weight: 700;
+      color: var(--text); text-decoration: none; letter-spacing: -.5px;
+    }
+    .logo span { color: var(--accent); }
+    .topnav .pagetitle {
+      font-size: 13px; color: var(--text2); white-space: nowrap;
+    }
+    .topnav .spacer { flex: 1; }
+    .topnav .user-badge {
+      display: flex; align-items: center; gap: 8px;
+      background: var(--surface2); border-radius: 20px;
+      padding: 5px 14px 5px 8px; font-size: 12px;
+    }
+    .user-badge .avatar {
+      width: 26px; height: 26px; border-radius: 50%;
+      background: var(--accent); display: grid; place-items: center;
+      font-weight: 700; font-size: 11px;
+    }
+
+    /* ── LAYOUT ── */
+    .app { display: flex; height: calc(100vh - 60px); overflow: hidden; }
+
+    /* ── SIDEBAR (Playlists) ── */
+    .sidebar {
+      width: 260px; flex-shrink: 0;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex; flex-direction: column;
+      overflow: hidden;
+    }
+    .sidebar-header {
+      padding: 18px 16px 12px;
+      border-bottom: 1px solid var(--border);
+      font-size: 11px; font-weight: 600;
+      color: var(--text2); letter-spacing: .8px; text-transform: uppercase;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .btn-icon {
+      background: none; border: none; cursor: pointer;
+      color: var(--text2); width: 28px; height: 28px;
+      border-radius: 6px; display: grid; place-items: center;
+      transition: background var(--transition), color var(--transition);
+    }
+    .btn-icon:hover { background: var(--surface3); color: var(--text); }
+
+    .sidebar-scroll { flex: 1; overflow-y: auto; padding: 8px; }
+    .sidebar-scroll::-webkit-scrollbar { width: 4px; }
+    .sidebar-scroll::-webkit-scrollbar-track { background: transparent; }
+    .sidebar-scroll::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+    .playlist-item {
+      padding: 10px 12px; border-radius: var(--radius);
+      cursor: pointer; display: flex; align-items: center; gap: 10px;
+      transition: background var(--transition);
+      margin-bottom: 2px;
+    }
+    .playlist-item:hover, .playlist-item.active { background: var(--surface2); }
+    .playlist-item.active .playlist-icon { color: var(--accent); }
+    .playlist-icon { font-size: 16px; flex-shrink: 0; }
+    .playlist-info { overflow: hidden; }
+    .playlist-name { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .playlist-count { font-size: 11px; color: var(--text3); margin-top: 1px; }
+    .playlist-item .pl-actions {
+      margin-left: auto; display: none; gap: 2px;
+    }
+    .playlist-item:hover .pl-actions { display: flex; }
+
+    .sidebar-divider { height: 1px; background: var(--border); margin: 8px 0; }
+
+    /* ── MAIN CONTENT ── */
+    .main { flex: 1; overflow-y: auto; display: flex; flex-direction: column; }
+    .main::-webkit-scrollbar { width: 6px; }
+    .main::-webkit-scrollbar-track { background: transparent; }
+    .main::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+    /* ── TOOLBAR ── */
+    .toolbar {
+      padding: 16px 24px; display: flex; align-items: center; gap: 12px;
+      border-bottom: 1px solid var(--border); flex-wrap: wrap;
+      background: var(--bg); position: sticky; top: 0; z-index: 10;
+    }
+    .search-wrap {
+      position: relative; flex: 1; min-width: 200px; max-width: 360px;
+    }
+    .search-wrap svg {
+      position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+      color: var(--text3); pointer-events: none;
+    }
+    .search-wrap input {
+      width: 100%; background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 8px; padding: 9px 12px 9px 36px;
+      color: var(--text); font-size: 13px; font-family: inherit;
+      transition: border-color var(--transition);
+      outline: none;
+    }
+    .search-wrap input:focus { border-color: var(--accent); }
+    .search-wrap input::placeholder { color: var(--text3); }
+
+    .select-control {
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 8px; padding: 9px 32px 9px 12px;
+      color: var(--text); font-size: 13px; font-family: inherit;
+      cursor: pointer; outline: none; appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23666' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 10px center;
+      transition: border-color var(--transition);
+    }
+    .select-control:focus { border-color: var(--accent); }
+
+    .tabs {
+      display: flex; background: var(--surface2); border-radius: 8px; padding: 3px;
+    }
+    .tab-btn {
+      padding: 6px 16px; border-radius: 6px; border: none; background: none;
+      cursor: pointer; font-size: 13px; font-weight: 500;
+      color: var(--text2); font-family: inherit; transition: all var(--transition);
+    }
+    .tab-btn.active { background: var(--accent); color: #fff; }
+
+    .view-toggle { display: flex; gap: 2px; }
+    .view-btn {
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 6px; padding: 7px 10px; cursor: pointer; color: var(--text2);
+      transition: all var(--transition);
+    }
+    .view-btn.active, .view-btn:hover { background: var(--surface3); color: var(--text); }
+
+    .stats-bar {
+      padding: 10px 24px;
+      font-size: 12px; color: var(--text3);
+      display: flex; gap: 16px;
+    }
+    .stats-bar strong { color: var(--text2); }
+
+    /* ── GRID / LIST ── */
+    .content-area { padding: 0 24px 24px; }
+
+    .grid-view {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 16px;
+    }
+    .list-view { display: flex; flex-direction: column; gap: 8px; }
+
+    /* ── CARD ── */
+    .card {
+      background: var(--surface); border-radius: var(--radius-lg);
+      overflow: hidden; cursor: pointer;
+      transition: transform var(--transition), box-shadow var(--transition);
+      border: 1px solid transparent;
+      position: relative;
+    }
+    .card:hover { transform: translateY(-3px); box-shadow: var(--shadow); border-color: var(--border); }
+    .card:hover .card-actions { opacity: 1; }
+
+    .card-thumb {
+      position: relative; aspect-ratio: 16/9; overflow: hidden; background: #111;
+    }
+    .card-thumb img {
+      width: 100%; height: 100%; object-fit: cover;
+      transition: transform .4s ease;
+    }
+    .card:hover .card-thumb img { transform: scale(1.05); }
+
+    .card-badge {
+      position: absolute; top: 8px; left: 8px;
+      background: var(--accent); color: #fff;
+      font-size: 10px; font-weight: 700; padding: 2px 8px;
+      border-radius: 4px; letter-spacing: .5px;
+    }
+    .card-badge.new { background: #2ecc71; }
+    .card-badge.hd  { background: #3498db; }
+
+    .card-duration {
+      position: absolute; bottom: 8px; right: 8px;
+      background: rgba(0,0,0,.8); color: #fff;
+      font-size: 11px; padding: 2px 7px; border-radius: 4px; font-weight: 500;
+    }
+    .card-progress {
+      position: absolute; bottom: 0; left: 0; right: 0; height: 3px;
+      background: rgba(255,255,255,.15);
+    }
+    .card-progress-bar { height: 100%; background: var(--accent); }
+
+    .card-actions {
+      position: absolute; inset: 0;
+      background: rgba(0,0,0,.5);
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      opacity: 0; transition: opacity var(--transition);
+    }
+    .action-btn {
+      width: 40px; height: 40px; border-radius: 50%;
+      border: none; cursor: pointer; display: grid; place-items: center;
+      font-size: 14px; transition: transform var(--transition);
+    }
+    .action-btn:hover { transform: scale(1.1); }
+    .action-btn.play  { background: var(--accent); color: #fff; width: 52px; height: 52px; font-size: 18px; }
+    .action-btn.dl    { background: rgba(255,255,255,.15); color: #fff; backdrop-filter: blur(4px); }
+    .action-btn.cast  { background: rgba(255,255,255,.15); color: #fff; backdrop-filter: blur(4px); }
+    .action-btn.add   { background: rgba(255,255,255,.15); color: #fff; backdrop-filter: blur(4px); }
+
+    .card-body { padding: 12px; }
+    .card-studio { font-size: 10px; font-weight: 600; color: var(--accent); text-transform: uppercase; letter-spacing: .6px; margin-bottom: 4px; }
+    .card-title { font-size: 13px; font-weight: 600; line-height: 1.4; margin-bottom: 6px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .card-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .card-tag {
+      font-size: 10px; background: var(--surface3); color: var(--text2);
+      border-radius: 4px; padding: 2px 7px;
+    }
+    .card-date { font-size: 11px; color: var(--text3); margin-left: auto; }
+
+    .card-scenes {
+      border-top: 1px solid var(--border); padding: 8px 12px;
+      display: flex; align-items: center; gap: 6px;
+      font-size: 11px; color: var(--text3);
+    }
+    .scenes-count {
+      background: var(--surface3); border-radius: 4px; padding: 2px 7px;
+      font-size: 10px; color: var(--accent); font-weight: 600;
+    }
+
+    /* ── LIST CARD ── */
+    .list-card {
+      background: var(--surface); border-radius: var(--radius);
+      padding: 12px 16px; display: flex; align-items: center; gap: 16px;
+      cursor: pointer; border: 1px solid transparent;
+      transition: border-color var(--transition), background var(--transition);
+    }
+    .list-card:hover { border-color: var(--border); background: var(--surface2); }
+    .list-card .lc-thumb {
+      width: 130px; height: 73px; border-radius: 6px;
+      object-fit: cover; flex-shrink: 0; background: #111;
+    }
+    .list-card .lc-body { flex: 1; min-width: 0; }
+    .list-card .lc-studio { font-size: 10px; font-weight: 600; color: var(--accent); text-transform: uppercase; letter-spacing: .6px; }
+    .list-card .lc-title { font-size: 14px; font-weight: 600; margin: 3px 0 6px; }
+    .list-card .lc-meta { display: flex; gap: 6px; flex-wrap: wrap; }
+    .list-card .lc-actions { display: flex; gap: 6px; flex-shrink: 0; }
+
+    /* ── SECTION HEADERS (Szenen under Film) ── */
+    .section-label {
+      font-size: 11px; font-weight: 600; color: var(--text3);
+      text-transform: uppercase; letter-spacing: .8px;
+      padding: 20px 0 10px;
+    }
+
+    /* ── MODAL OVERLAY ── */
+    .modal-overlay {
+      position: fixed; inset: 0; z-index: 500;
+      background: rgba(0,0,0,.9); backdrop-filter: blur(6px);
+      display: none; align-items: center; justify-content: center; padding: 20px;
+    }
+    .modal-overlay.open { display: flex; }
+
+    .modal {
+      background: var(--surface); border-radius: var(--radius-lg);
+      width: 100%; max-width: 900px; max-height: 95vh;
+      display: flex; flex-direction: column; overflow: hidden;
+      box-shadow: 0 24px 80px rgba(0,0,0,.8);
+    }
+    .modal-header {
+      padding: 16px 20px; display: flex; align-items: center; gap: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .modal-header h2 { flex: 1; font-size: 16px; font-weight: 600; }
+    .modal-close {
+      background: var(--surface2); border: none; cursor: pointer;
+      width: 32px; height: 32px; border-radius: 8px;
+      display: grid; place-items: center; color: var(--text2);
+      font-size: 18px; transition: background var(--transition), color var(--transition);
+    }
+    .modal-close:hover { background: var(--surface3); color: var(--text); }
+
+    .modal-player {
+      background: #000; aspect-ratio: 16/9; position: relative;
+    }
+    .modal-player video { width: 100%; height: 100%; display: block; }
+    .modal-player .player-overlay {
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+    }
+    .big-play-btn {
+      width: 72px; height: 72px; border-radius: 50%;
+      background: rgba(232,0,60,.9); border: none; cursor: pointer;
+      display: grid; place-items: center; color: #fff; font-size: 28px;
+      transition: transform var(--transition), background var(--transition);
+    }
+    .big-play-btn:hover { transform: scale(1.08); background: var(--accent2); }
+
+    .modal-body { padding: 16px 20px; overflow-y: auto; }
+    .modal-body::-webkit-scrollbar { width: 4px; }
+    .modal-body::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+    .modal-meta { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
+    .meta-chip {
+      display: flex; align-items: center; gap: 5px;
+      background: var(--surface2); border-radius: 6px;
+      padding: 6px 12px; font-size: 12px;
+    }
+    .meta-chip span { color: var(--text3); margin-right: 2px; }
+
+    .modal-section-title {
+      font-size: 12px; font-weight: 600; color: var(--text3);
+      text-transform: uppercase; letter-spacing: .8px; margin: 16px 0 10px;
+    }
+
+    /* ── DOWNLOAD PANEL ── */
+    .download-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px,1fr)); gap: 8px; }
+    .dl-option {
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 8px; padding: 10px 14px;
+      cursor: pointer; transition: all var(--transition);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .dl-option:hover { border-color: var(--accent); background: rgba(232,0,60,.08); }
+    .dl-label { font-weight: 600; font-size: 13px; }
+    .dl-size  { font-size: 11px; color: var(--text3); margin-top: 2px; }
+    .dl-icon  { color: var(--accent); font-size: 16px; }
+
+    /* ── SCENES LIST ── */
+    .scene-row {
+      display: flex; align-items: center; gap: 12px;
+      padding: 8px 10px; border-radius: 8px; cursor: pointer;
+      transition: background var(--transition);
+    }
+    .scene-row:hover { background: var(--surface2); }
+    .scene-num {
+      width: 28px; height: 28px; border-radius: 6px;
+      background: var(--surface3); display: grid; place-items: center;
+      font-size: 11px; font-weight: 700; color: var(--text2); flex-shrink: 0;
+    }
+    .scene-thumb {
+      width: 100px; height: 56px; border-radius: 6px;
+      object-fit: cover; flex-shrink: 0; background: #111;
+    }
+    .scene-info { flex: 1; min-width: 0; }
+    .scene-title { font-size: 13px; font-weight: 500; }
+    .scene-dur   { font-size: 11px; color: var(--text3); margin-top: 2px; }
+    .scene-play-btn {
+      width: 32px; height: 32px; border-radius: 50%;
+      background: var(--accent); border: none; cursor: pointer;
+      display: grid; place-items: center; color: #fff; font-size: 13px;
+      flex-shrink: 0; transition: background var(--transition);
+    }
+    .scene-play-btn:hover { background: var(--accent2); }
+
+    /* ── CAST TOAST ── */
+    .cast-toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 12px 20px;
+      display: flex; align-items: center; gap: 10px;
+      box-shadow: var(--shadow); z-index: 600;
+      animation: slideUp .3s ease; font-size: 13px;
+      white-space: nowrap;
+    }
+    @keyframes slideUp { from { opacity:0; transform: translateX(-50%) translateY(20px); } }
+
+    /* ── PLAYLIST MODAL ── */
+    .pl-modal {
+      position: fixed; inset: 0; z-index: 500;
+      background: rgba(0,0,0,.8); display: none;
+      align-items: center; justify-content: center;
+    }
+    .pl-modal.open { display: flex; }
+    .pl-modal-box {
+      background: var(--surface); border-radius: var(--radius-lg);
+      width: 380px; padding: 24px;
+      box-shadow: var(--shadow);
+    }
+    .pl-modal-box h3 { font-size: 16px; margin-bottom: 16px; }
+    .pl-modal-box input[type=text] {
+      width: 100%; background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 8px; padding: 10px 14px; color: var(--text);
+      font-size: 14px; font-family: inherit; outline: none; margin-bottom: 12px;
+      transition: border-color var(--transition);
+    }
+    .pl-modal-box input:focus { border-color: var(--accent); }
+    .pl-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+    .pl-list-item {
+      display: flex; align-items: center; gap: 8px;
+      padding: 9px 12px; background: var(--surface2);
+      border-radius: 8px; cursor: pointer;
+      border: 2px solid transparent; transition: border-color var(--transition);
+    }
+    .pl-list-item:hover { border-color: var(--accent); }
+    .pl-list-item.checked { border-color: var(--accent); }
+    .pl-list-item .check { width: 18px; height: 18px; border: 2px solid var(--border); border-radius: 4px; flex-shrink: 0; display: grid; place-items: center; }
+    .pl-list-item.checked .check { background: var(--accent); border-color: var(--accent); color: #fff; font-size: 11px; }
+    .pl-actions { display: flex; gap: 8px; justify-content: flex-end; }
+    .btn { padding: 9px 20px; border-radius: 8px; font-size: 13px; font-weight: 600; font-family: inherit; cursor: pointer; border: none; transition: all var(--transition); }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent2); }
+    .btn-ghost { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+    .btn-ghost:hover { background: var(--surface3); }
+    .btn-sm { padding: 6px 14px; font-size: 12px; border-radius: 6px; }
+
+    /* ── EMPTY STATE ── */
+    .empty-state { text-align: center; padding: 60px 20px; color: var(--text3); }
+    .empty-state .icon { font-size: 48px; margin-bottom: 12px; }
+    .empty-state h3 { font-size: 16px; color: var(--text2); margin-bottom: 6px; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      .sidebar { display: none; }
+      .grid-view { grid-template-columns: repeat(auto-fill, minmax(160px,1fr)); gap: 12px; }
+      .toolbar { padding: 12px 16px; }
+      .content-area { padding: 0 16px 24px; }
+      .modal { max-height: 100vh; border-radius: 0; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- TOP NAV -->
+<nav class="topnav">
+  <a class="logo" href="#"><span>e</span>rotik.com</a>
+  <span class="topnav pagetitle">/ Meine Filme</span>
+  <div class="spacer"></div>
+  <div class="user-badge">
+    <div class="avatar">M</div>
+    <span>Max M.</span>
+  </div>
+</nav>
+
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <span>📋 Playlists</span>
+      <button class="btn-icon" title="Neue Playlist" onclick="showNewPlaylistDialog()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      </button>
+    </div>
+    <div class="sidebar-scroll">
+      <div class="playlist-item active" onclick="filterPlaylist('all')">
+        <span class="playlist-icon">🎬</span>
+        <div class="playlist-info">
+          <div class="playlist-name">Alle Käufe</div>
+          <div class="playlist-count" id="all-count">12 Titel</div>
+        </div>
+      </div>
+      <div class="sidebar-divider"></div>
+      <div id="playlist-list"></div>
+    </div>
+    <div style="padding:12px;border-top:1px solid var(--border)">
+      <button class="btn btn-ghost btn-sm" style="width:100%;justify-content:center;display:flex;gap:6px" onclick="showNewPlaylistDialog()">
+        <span>+</span> Neue Playlist
+      </button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- TOOLBAR -->
+    <div class="toolbar">
+      <div class="search-wrap">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="search-input" placeholder="Titel, Studio, Darsteller suchen …" oninput="applyFilters()">
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" onclick="setTab('alle', this)">Alle</button>
+        <button class="tab-btn" onclick="setTab('filme', this)">Filme</button>
+        <button class="tab-btn" onclick="setTab('szenen', this)">Szenen</button>
+      </div>
+
+      <select class="select-control" id="sort-select" onchange="applyFilters()">
+        <option value="date-desc">Neueste zuerst</option>
+        <option value="date-asc">Älteste zuerst</option>
+        <option value="title-asc">Titel A–Z</option>
+        <option value="title-desc">Titel Z–A</option>
+        <option value="studio">Studio</option>
+        <option value="duration">Laufzeit</option>
+      </select>
+
+      <select class="select-control" id="studio-filter" onchange="applyFilters()">
+        <option value="">Alle Studios</option>
+      </select>
+
+      <select class="select-control" id="cat-filter" onchange="applyFilters()">
+        <option value="">Alle Kategorien</option>
+      </select>
+
+      <div class="view-toggle">
+        <button class="view-btn active" id="grid-btn" title="Rasteransicht" onclick="setView('grid')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+        </button>
+        <button class="view-btn" id="list-btn" title="Listenansicht" onclick="setView('list')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="stats-bar">
+      <span id="stats-text">Lade …</span>
+    </div>
+
+    <div class="content-area" id="content-area"></div>
+  </main>
+</div>
+
+<!-- VIDEO MODAL -->
+<div class="modal-overlay" id="video-modal" onclick="handleOverlayClick(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="modal-title">–</h2>
+      <button class="btn-icon" id="cast-btn" title="Auf Chromecast übertragen" onclick="triggerCast()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 16.1A5 5 0 0 1 5.9 20M2 12.05A9 9 0 0 1 9.95 20M2 8V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6"/><line x1="2" y1="20" x2="2.01" y2="20"/></svg>
+      </button>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+
+    <div class="modal-player">
+      <video id="modal-video" controls preload="metadata">
+        <source src="" type="video/mp4">
+        Ihr Browser unterstützt kein HTML5-Video.
+      </video>
+    </div>
+
+    <div class="modal-body">
+      <div class="modal-meta" id="modal-meta"></div>
+
+      <div class="modal-section-title">⬇ Download</div>
+      <div class="download-grid" id="modal-downloads"></div>
+
+      <div id="modal-scenes-wrap">
+        <div class="modal-section-title">🎞 Szenen</div>
+        <div id="modal-scenes"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PLAYLIST MODAL -->
+<div class="pl-modal" id="pl-modal" onclick="closePLModal(event)">
+  <div class="pl-modal-box" onclick="event.stopPropagation()">
+    <h3>➕ Zu Playlist hinzufügen</h3>
+    <div id="pl-list" class="pl-list"></div>
+    <div style="margin-bottom:12px;font-size:12px;color:var(--text3)">Neue Playlist:</div>
+    <input type="text" id="new-pl-input" placeholder="Name der neuen Playlist …">
+    <div class="pl-actions">
+      <button class="btn btn-ghost btn-sm" onclick="closePLModal()">Abbrechen</button>
+      <button class="btn btn-primary btn-sm" onclick="savePLSelection()">Speichern</button>
+    </div>
+  </div>
+</div>
+
+<!-- NEW PLAYLIST MODAL -->
+<div class="pl-modal" id="newpl-modal" onclick="closeNewPL(event)">
+  <div class="pl-modal-box" onclick="event.stopPropagation()">
+    <h3>📋 Neue Playlist erstellen</h3>
+    <input type="text" id="newpl-name" placeholder="Playlist-Name …">
+    <div class="pl-actions">
+      <button class="btn btn-ghost btn-sm" onclick="closeNewPL()">Abbrechen</button>
+      <button class="btn btn-primary btn-sm" onclick="createPlaylist()">Erstellen</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════════════════════
+const THUMBS = [
+  'https://picsum.photos/seed/film1/400/225',
+  'https://picsum.photos/seed/film2/400/225',
+  'https://picsum.photos/seed/film3/400/225',
+  'https://picsum.photos/seed/film4/400/225',
+  'https://picsum.photos/seed/film5/400/225',
+  'https://picsum.photos/seed/film6/400/225',
+  'https://picsum.photos/seed/film7/400/225',
+  'https://picsum.photos/seed/film8/400/225',
+  'https://picsum.photos/seed/film9/400/225',
+];
+
+const VIDEOS = [
+  {
+    id: 1, type: 'film',
+    title: 'Sunset Paradise Vol. 3',
+    studio: 'Vivid Entertainment',
+    categories: ['Outdoor', 'HD', 'Couple'],
+    date: '2025-11-15', duration: '1h 42min', progress: 35,
+    thumb: THUMBS[0], badge: 'HD', isNew: false,
+    downloads: [{res:'4K',size:'8.4 GB'},{res:'1080p',size:'3.1 GB'},{res:'720p',size:'1.6 GB'},{res:'480p',size:'820 MB'}],
+    scenes: [
+      {id:11,title:'Szene 1 – Am Pool', duration:'22min', thumb: THUMBS[1]},
+      {id:12,title:'Szene 2 – Im Bungalow', duration:'28min', thumb: THUMBS[2]},
+      {id:13,title:'Szene 3 – Sonnenuntergang', duration:'19min', thumb: THUMBS[3]},
+      {id:14,title:'Szene 4 – Finale', duration:'33min', thumb: THUMBS[4]},
+    ]
+  },
+  {
+    id: 2, type: 'film',
+    title: 'European Beauties – Directors Cut',
+    studio: 'Private Media',
+    categories: ['European', 'Anal', 'Glamour'],
+    date: '2025-12-03', duration: '2h 08min', progress: 0,
+    thumb: THUMBS[1], badge: 'NEU', isNew: true,
+    downloads: [{res:'1080p',size:'4.2 GB'},{res:'720p',size:'2.1 GB'},{res:'480p',size:'1.1 GB'}],
+    scenes: [
+      {id:21,title:'Szene 1 – Paris', duration:'31min', thumb: THUMBS[2]},
+      {id:22,title:'Szene 2 – Barcelona', duration:'24min', thumb: THUMBS[3]},
+      {id:23,title:'Szene 3 – Budapest', duration:'41min', thumb: THUMBS[4]},
+    ]
+  },
+  {
+    id: 3, type: 'szene',
+    title: 'Afterwork Surprise',
+    studio: 'Brazzers',
+    categories: ['Office', 'Big Tits', 'Blowjob'],
+    date: '2025-10-22', duration: '38min', progress: 100,
+    thumb: THUMBS[2], badge: null, isNew: false,
+    downloads: [{res:'1080p',size:'1.4 GB'},{res:'720p',size:'680 MB'},{res:'480p',size:'320 MB'}],
+    scenes: []
+  },
+  {
+    id: 4, type: 'film',
+    title: 'Malibu Nights',
+    studio: 'Wicked Pictures',
+    categories: ['Outdoor', 'Lesbian', 'Threesome'],
+    date: '2025-09-10', duration: '1h 55min', progress: 70,
+    thumb: THUMBS[3], badge: 'HD', isNew: false,
+    downloads: [{res:'4K',size:'9.1 GB'},{res:'1080p',size:'3.8 GB'},{res:'720p',size:'1.9 GB'},{res:'480p',size:'950 MB'}],
+    scenes: [
+      {id:41,title:'Szene 1 – Am Strand', duration:'27min', thumb: THUMBS[4]},
+      {id:42,title:'Szene 2 – Villa', duration:'48min', thumb: THUMBS[5]},
+      {id:43,title:'Szene 3 – Pool Party', duration:'40min', thumb: THUMBS[6]},
+    ]
+  },
+  {
+    id: 5, type: 'szene',
+    title: 'Morning Yoga Session',
+    studio: 'Reality Kings',
+    categories: ['Yoga', 'Blonde', 'POV'],
+    date: '2025-08-19', duration: '41min', progress: 45,
+    thumb: THUMBS[4], badge: null, isNew: false,
+    downloads: [{res:'1080p',size:'1.6 GB'},{res:'720p',size:'790 MB'},{res:'480p',size:'390 MB'}],
+    scenes: []
+  },
+  {
+    id: 6, type: 'film',
+    title: 'Vienna Calling',
+    studio: 'Marc Dorcel',
+    categories: ['European', 'Luxury', 'MILF'],
+    date: '2025-12-20', duration: '1h 28min', progress: 0,
+    thumb: THUMBS[5], badge: 'NEU', isNew: true,
+    downloads: [{res:'4K',size:'7.2 GB'},{res:'1080p',size:'2.9 GB'},{res:'720p',size:'1.4 GB'}],
+    scenes: [
+      {id:61,title:'Szene 1 – Ankunft', duration:'24min', thumb: THUMBS[6]},
+      {id:62,title:'Szene 2 – Hotel', duration:'32min', thumb: THUMBS[7]},
+      {id:63,title:'Szene 3 – Opernball', duration:'32min', thumb: THUMBS[8]},
+    ]
+  },
+  {
+    id: 7, type: 'szene',
+    title: 'Late Night Diner',
+    studio: 'Digital Playground',
+    categories: ['Fetish', 'Stockings', 'Oral'],
+    date: '2025-07-04', duration: '29min', progress: 0,
+    thumb: THUMBS[6], badge: null, isNew: false,
+    downloads: [{res:'1080p',size:'1.1 GB'},{res:'720p',size:'530 MB'}],
+    scenes: []
+  },
+  {
+    id: 8, type: 'film',
+    title: 'Island Getaway',
+    studio: 'Vivid Entertainment',
+    categories: ['Outdoor', 'Group', 'HD'],
+    date: '2025-06-15', duration: '2h 22min', progress: 20,
+    thumb: THUMBS[7], badge: 'HD', isNew: false,
+    downloads: [{res:'4K',size:'10.2 GB'},{res:'1080p',size:'4.5 GB'},{res:'720p',size:'2.2 GB'},{res:'480p',size:'1.1 GB'}],
+    scenes: [
+      {id:81,title:'Szene 1 – Anreise', duration:'30min', thumb: THUMBS[0]},
+      {id:82,title:'Szene 2 – Strand', duration:'36min', thumb: THUMBS[1]},
+      {id:83,title:'Szene 3 – Dschungel', duration:'44min', thumb: THUMBS[2]},
+      {id:84,title:'Szene 4 – Finale', duration:'32min', thumb: THUMBS[3]},
+    ]
+  },
+  {
+    id: 9, type: 'szene',
+    title: 'Coffee Shop Encounter',
+    studio: 'Brazzers',
+    categories: ['Public', 'Brunette', 'Amateur'],
+    date: '2025-05-01', duration: '34min', progress: 60,
+    thumb: THUMBS[8], badge: null, isNew: false,
+    downloads: [{res:'1080p',size:'1.3 GB'},{res:'720p',size:'630 MB'},{res:'480p',size:'310 MB'}],
+    scenes: []
+  },
+];
+
+// ═══════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════
+let state = {
+  view: 'grid',
+  tab: 'alle',
+  sort: 'date-desc',
+  search: '',
+  studio: '',
+  category: '',
+  playlist: 'all',
+  playlists: [
+    { id: 'fav', name: '❤️ Favoriten', items: [1, 4] },
+    { id: 'later', name: '⏰ Später ansehen', items: [2, 6] },
+  ],
+  currentVideo: null,
+  addingToVideo: null,
+};
+
+// ═══════════════════════════════════════════════════════
+// BOOT
+// ═══════════════════════════════════════════════════════
+window.addEventListener('DOMContentLoaded', () => {
+  populateFilters();
+  renderSidebar();
+  applyFilters();
+  document.getElementById('all-count').textContent = VIDEOS.length + ' Titel';
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeModal(); closePLModal(); closeNewPL(); } });
+});
+
+function populateFilters() {
+  const studios = [...new Set(VIDEOS.map(v => v.studio))].sort();
+  const cats    = [...new Set(VIDEOS.flatMap(v => v.categories))].sort();
+  const ss = document.getElementById('studio-filter');
+  const cs = document.getElementById('cat-filter');
+  studios.forEach(s => { const o = document.createElement('option'); o.value=s; o.textContent=s; ss.appendChild(o); });
+  cats.forEach(c =>    { const o = document.createElement('option'); o.value=c; o.textContent=c; cs.appendChild(o); });
+}
+
+// ═══════════════════════════════════════════════════════
+// FILTER / SORT
+// ═══════════════════════════════════════════════════════
+function setTab(tab, btn) {
+  state.tab = tab;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  applyFilters();
+}
+
+function applyFilters() {
+  state.search   = document.getElementById('search-input').value.toLowerCase();
+  state.sort     = document.getElementById('sort-select').value;
+  state.studio   = document.getElementById('studio-filter').value;
+  state.category = document.getElementById('cat-filter').value;
+
+  let items = VIDEOS.filter(v => {
+    if (state.tab === 'filme'  && v.type !== 'film')  return false;
+    if (state.tab === 'szenen' && v.type !== 'szene') return false;
+    if (state.studio   && v.studio !== state.studio)  return false;
+    if (state.category && !v.categories.includes(state.category)) return false;
+    if (state.playlist !== 'all') {
+      const pl = state.playlists.find(p => p.id === state.playlist);
+      if (!pl || !pl.items.includes(v.id)) return false;
+    }
+    if (state.search) {
+      const hay = (v.title + ' ' + v.studio + ' ' + v.categories.join(' ')).toLowerCase();
+      if (!hay.includes(state.search)) return false;
+    }
+    return true;
+  });
+
+  // Sort
+  items.sort((a, b) => {
+    if (state.sort === 'date-desc') return new Date(b.date) - new Date(a.date);
+    if (state.sort === 'date-asc')  return new Date(a.date) - new Date(b.date);
+    if (state.sort === 'title-asc') return a.title.localeCompare(b.title);
+    if (state.sort === 'title-desc')return b.title.localeCompare(a.title);
+    if (state.sort === 'studio')    return a.studio.localeCompare(b.studio);
+    if (state.sort === 'duration')  return durationToMin(b.duration) - durationToMin(a.duration);
+    return 0;
+  });
+
+  renderContent(items);
+  document.getElementById('stats-text').innerHTML =
+    `<strong>${items.length}</strong> Titel gefunden`;
+}
+
+function durationToMin(d) {
+  const m = d.match(/(\d+)h\s*(\d+)min/);
+  if (m) return parseInt(m[1])*60 + parseInt(m[2]);
+  const m2 = d.match(/(\d+)min/);
+  return m2 ? parseInt(m2[1]) : 0;
+}
+
+// ═══════════════════════════════════════════════════════
+// RENDER
+// ═══════════════════════════════════════════════════════
+function renderContent(items) {
+  const area = document.getElementById('content-area');
+  if (!items.length) {
+    area.innerHTML = '<div class="empty-state"><div class="icon">🎬</div><h3>Keine Titel gefunden</h3><p>Versuche andere Filter oder Suchbegriffe.</p></div>';
+    return;
+  }
+  if (state.view === 'grid') {
+    area.innerHTML = '<div class="grid-view">' + items.map(gridCard).join('') + '</div>';
+  } else {
+    area.innerHTML = '<div class="list-view">' + items.map(listCard).join('') + '</div>';
+  }
+}
+
+function gridCard(v) {
+  const sceneBadge = v.scenes.length ? `<div class="card-scenes"><span>🎞</span><span class="scenes-count">${v.scenes.length} Szenen</span><span>enthalten</span></div>` : '';
+  const badge = v.isNew ? '<span class="card-badge new">NEU</span>' : (v.badge ? `<span class="card-badge hd">${v.badge}</span>` : '');
+  const prog = v.progress ? `<div class="card-progress"><div class="card-progress-bar" style="width:${v.progress}%"></div></div>` : '';
+  return `
+  <div class="card" onclick="openModal(${v.id})">
+    <div class="card-thumb">
+      <img src="${v.thumb}" alt="${v.title}" loading="lazy">
+      ${badge}
+      <span class="card-duration">${v.duration}</span>
+      ${prog}
+      <div class="card-actions" onclick="event.stopPropagation()">
+        <button class="action-btn play" onclick="openModal(${v.id})">▶</button>
+        <button class="action-btn dl"   onclick="openModal(${v.id},'dl')"  title="Download">⬇</button>
+        <button class="action-btn cast" onclick="quickCast('${v.title}')" title="Chromecast">📡</button>
+        <button class="action-btn add"  onclick="openPLModal(${v.id})" title="Zu Playlist">+</button>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="card-studio">${v.studio}</div>
+      <div class="card-title">${v.title}</div>
+      <div class="card-meta">
+        ${v.categories.slice(0,2).map(c=>`<span class="card-tag">${c}</span>`).join('')}
+        <span class="card-date">${formatDate(v.date)}</span>
+      </div>
+    </div>
+    ${sceneBadge}
+  </div>`;
+}
+
+function listCard(v) {
+  return `
+  <div class="list-card" onclick="openModal(${v.id})">
+    <img class="lc-thumb" src="${v.thumb}" alt="${v.title}" loading="lazy">
+    <div class="lc-body">
+      <div class="lc-studio">${v.studio} · ${v.type === 'film' ? '🎬 Film' : '🎞 Szene'}</div>
+      <div class="lc-title">${v.title}</div>
+      <div class="lc-meta">
+        ${v.categories.slice(0,3).map(c=>`<span class="card-tag">${c}</span>`).join('')}
+        <span class="card-tag" style="background:none;color:var(--text3)">⏱ ${v.duration}</span>
+        ${v.scenes.length ? `<span class="card-tag" style="color:var(--accent)">🎞 ${v.scenes.length} Szenen</span>` : ''}
+      </div>
+    </div>
+    <div class="lc-actions" onclick="event.stopPropagation()">
+      <button class="btn btn-ghost btn-sm" onclick="openModal(${v.id},'dl')">⬇ DL</button>
+      <button class="btn btn-ghost btn-sm" onclick="quickCast('${v.title}')">📡</button>
+      <button class="btn btn-ghost btn-sm" onclick="openPLModal(${v.id})">+</button>
+      <button class="btn btn-primary btn-sm" onclick="openModal(${v.id})">▶ Play</button>
+    </div>
+  </div>`;
+}
+
+function formatDate(d) {
+  return new Date(d).toLocaleDateString('de-DE', {day:'2-digit',month:'short',year:'numeric'});
+}
+
+// ═══════════════════════════════════════════════════════
+// VIEW TOGGLE
+// ═══════════════════════════════════════════════════════
+function setView(v) {
+  state.view = v;
+  document.getElementById('grid-btn').classList.toggle('active', v==='grid');
+  document.getElementById('list-btn').classList.toggle('active', v==='list');
+  applyFilters();
+}
+
+// ═══════════════════════════════════════════════════════
+// VIDEO MODAL
+// ═══════════════════════════════════════════════════════
+function openModal(id, section) {
+  const v = VIDEOS.find(x => x.id === id);
+  if (!v) return;
+  state.currentVideo = v;
+  document.getElementById('modal-title').textContent = v.title;
+  document.getElementById('modal-video').src = '';
+
+  // Meta
+  document.getElementById('modal-meta').innerHTML = `
+    <div class="meta-chip"><span>🏢</span>${v.studio}</div>
+    <div class="meta-chip"><span>⏱</span>${v.duration}</div>
+    <div class="meta-chip"><span>📅</span>${formatDate(v.date)}</div>
+    ${v.progress ? `<div class="meta-chip"><span>▶</span>Fortschritt: ${v.progress}%</div>` : ''}
+    ${v.categories.map(c=>`<div class="meta-chip">${c}</div>`).join('')}
+  `;
+
+  // Downloads
+  document.getElementById('modal-downloads').innerHTML = v.downloads.map(d => `
+    <div class="dl-option" onclick="startDownload('${v.title}','${d.res}')">
+      <div><div class="dl-label">${d.res}</div><div class="dl-size">${d.size}</div></div>
+      <span class="dl-icon">⬇</span>
+    </div>
+  `).join('');
+
+  // Scenes
+  const sw = document.getElementById('modal-scenes-wrap');
+  if (v.scenes.length) {
+    sw.style.display = '';
+    document.getElementById('modal-scenes').innerHTML = v.scenes.map((s,i) => `
+      <div class="scene-row" onclick="playScene(${JSON.stringify(s).replace(/"/g,'&quot;')})">
+        <div class="scene-num">${i+1}</div>
+        <img class="scene-thumb" src="${s.thumb}" alt="${s.title}" loading="lazy">
+        <div class="scene-info">
+          <div class="scene-title">${s.title}</div>
+          <div class="scene-dur">⏱ ${s.duration}</div>
+        </div>
+        <button class="scene-play-btn">▶</button>
+      </div>
+    `).join('');
+  } else { sw.style.display = 'none'; }
+
+  document.getElementById('video-modal').classList.add('open');
+  if (section === 'dl') {
+    setTimeout(() => {
+      document.querySelector('.modal-body').scrollTo({top: 999, behavior:'smooth'});
+    }, 100);
+  }
+}
+
+function closeModal() {
+  document.getElementById('video-modal').classList.remove('open');
+  const vid = document.getElementById('modal-video');
+  vid.pause();
+  vid.src = '';
+}
+
+function handleOverlayClick(e) {
+  if (e.target === document.getElementById('video-modal')) closeModal();
+}
+
+function playScene(scene) {
+  document.getElementById('modal-title').textContent = scene.title;
+  document.querySelector('.modal-body').scrollTo({top: 0, behavior:'smooth'});
+}
+
+// ═══════════════════════════════════════════════════════
+// DOWNLOAD
+// ═══════════════════════════════════════════════════════
+function startDownload(title, res) {
+  showToast(`⬇ Download gestartet: ${title} (${res})`);
+}
+
+// ═══════════════════════════════════════════════════════
+// CHROMECAST
+// ═══════════════════════════════════════════════════════
+function triggerCast() {
+  const v = state.currentVideo;
+  if (v) quickCast(v.title);
+}
+
+function quickCast(title) {
+  showToast(`📡 Übertrage auf Chromecast: ${title}`);
+}
+
+// ═══════════════════════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════════════════════
+function showToast(msg) {
+  const old = document.querySelector('.cast-toast');
+  if (old) old.remove();
+  const t = document.createElement('div');
+  t.className = 'cast-toast';
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 3500);
+}
+
+// ═══════════════════════════════════════════════════════
+// PLAYLIST
+// ═══════════════════════════════════════════════════════
+function renderSidebar() {
+  const list = document.getElementById('playlist-list');
+  list.innerHTML = state.playlists.map(pl => `
+    <div class="playlist-item ${state.playlist===pl.id?'active':''}" onclick="filterPlaylist('${pl.id}')">
+      <span class="playlist-icon">🎵</span>
+      <div class="playlist-info">
+        <div class="playlist-name">${pl.name}</div>
+        <div class="playlist-count">${pl.items.length} Titel</div>
+      </div>
+      <div class="pl-actions">
+        <button class="btn-icon" title="Löschen" onclick="deletePlaylist(event,'${pl.id}')">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+        </button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function filterPlaylist(id) {
+  state.playlist = id;
+  document.querySelectorAll('.playlist-item').forEach(el => el.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+  applyFilters();
+}
+
+function openPLModal(videoId) {
+  state.addingToVideo = videoId;
+  const list = document.getElementById('pl-list');
+  list.innerHTML = state.playlists.map(pl => {
+    const has = pl.items.includes(videoId);
+    return `
+    <div class="pl-list-item ${has?'checked':''}" onclick="togglePLItem(this,'${pl.id}')">
+      <div class="check">${has?'✓':''}</div>
+      <span>${pl.name}</span>
+      <span style="margin-left:auto;color:var(--text3);font-size:11px">${pl.items.length} Titel</span>
+    </div>`;
+  }).join('');
+  document.getElementById('new-pl-input').value = '';
+  document.getElementById('pl-modal').classList.add('open');
+}
+
+function togglePLItem(el, plId) {
+  el.classList.toggle('checked');
+  el.querySelector('.check').textContent = el.classList.contains('checked') ? '✓' : '';
+}
+
+function savePLSelection() {
+  const vid = state.addingToVideo;
+  document.querySelectorAll('#pl-list .pl-list-item').forEach((el, i) => {
+    const pl = state.playlists[i];
+    const has = pl.items.includes(vid);
+    const checked = el.classList.contains('checked');
+    if (checked && !has) pl.items.push(vid);
+    if (!checked && has) pl.items = pl.items.filter(x => x !== vid);
+  });
+  const newName = document.getElementById('new-pl-input').value.trim();
+  if (newName) {
+    state.playlists.push({ id: 'pl_' + Date.now(), name: newName, items: [vid] });
+  }
+  renderSidebar();
+  closePLModal();
+  showToast('✅ Playlist aktualisiert');
+}
+
+function closePLModal(e) {
+  if (!e || e.target === document.getElementById('pl-modal'))
+    document.getElementById('pl-modal').classList.remove('open');
+}
+
+function showNewPlaylistDialog() {
+  document.getElementById('newpl-name').value = '';
+  document.getElementById('newpl-modal').classList.add('open');
+}
+
+function closeNewPL(e) {
+  if (!e || e.target === document.getElementById('newpl-modal'))
+    document.getElementById('newpl-modal').classList.remove('open');
+}
+
+function createPlaylist() {
+  const name = document.getElementById('newpl-name').value.trim();
+  if (!name) return;
+  state.playlists.push({ id: 'pl_' + Date.now(), name, items: [] });
+  renderSidebar();
+  closeNewPL();
+  showToast('✅ Playlist "' + name + '" erstellt');
+}
+
+function deletePlaylist(e, plId) {
+  e.stopPropagation();
+  state.playlists = state.playlists.filter(p => p.id !== plId);
+  if (state.playlist === plId) { state.playlist = 'all'; }
+  renderSidebar();
+  applyFilters();
+  showToast('🗑 Playlist gelöscht');
+}
+</script>
+</body>
+</html>
